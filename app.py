@@ -20,43 +20,28 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
-
     reader = PdfReader(uploaded_file)
-
     text = ""
 
     for page in reader.pages:
         page_text = page.extract_text()
-
         if page_text:
             text += page_text + "\n"
 
     st.success("PDF uploaded successfully!")
-
     st.subheader("Extracted PDF Text")
 
     if text.strip():
-
-        st.text_area(
-            "PDF Content",
-            text,
-            height=200
-        )
-
+        st.text_area("PDF Content", text, height=200)
         st.success("PDF reading completed!")
 
         st.divider()
-
         st.header("🤖 Ask Your PDF")
 
-        question = st.text_input(
-            "Enter your question"
-        )
+        question = st.text_input("Enter your question")
 
         if st.button("Get Answer"):
-
             if question.strip():
-
                 paragraphs = [
                     p.strip()
                     for p in text.split("\n")
@@ -64,38 +49,27 @@ if uploaded_file is not None:
                 ]
 
                 if paragraphs:
-
                     vectorizer = TfidfVectorizer(
                         stop_words="english"
                     )
-
                     vectors = vectorizer.fit_transform(
                         paragraphs + [question]
                     )
 
                     scores = cosine_similarity(
-                        vectors[-1],
-                        vectors[:-1]
+                        vectors[-1], vectors[:-1]
                     )[0]
 
                     best_index = scores.argmax()
 
                     if scores[best_index] > 0:
-
                         st.subheader("Answer")
-
                         st.write(paragraphs[best_index])
-
                     else:
-                        st.warning(
-                            "Answer not found in this PDF."
-                        )
-
+                        st.warning("Answer not found in this PDF.")
                 else:
                     st.warning("No readable paragraphs found.")
-
             else:
-                st.warning("Please enter a question.")
-
+                st.warning("Please enter your question.")
     else:
-        st.warning("No readable text found in PDF.")
+        st.warning("No readable text found in this PDF.")
